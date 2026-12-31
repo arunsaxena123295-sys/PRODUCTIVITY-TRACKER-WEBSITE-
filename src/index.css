@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+:root[data-theme='nebula'] {
+  --bg-main: #080b16;
+  --bg-secondary: #0d1222;
+  --accent-primary: #a78bfa;
+  --accent-secondary: #6366f1;
+  --accent-tertiary: #22d3ee;
+  --accent-pink: #ec4899;
+  --accent-glow: rgba(167, 139, 250, 0.32);
+  --accent-glow-cyan: rgba(34, 211, 238, 0.25);
+  --gradient-main: linear-gradient(135deg, #a78bfa 0%, #6366f1 52%, #22d3ee 100%);
+  --gradient-warm: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  --card-bg: rgba(255, 255, 255, 0.04);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #ffffff;
+  --text-secondary: #9299ad;
+}
+
+:root[data-theme='aurora'] {
+  --accent-primary: #34d399;
+  --accent-secondary: #22d3ee;
+  --accent-tertiary: #818cf8;
+  --accent-pink: #2dd4bf;
+  --accent-glow: rgba(52, 211, 153, 0.3);
+  --accent-glow-cyan: rgba(34, 211, 238, 0.28);
+  --gradient-main: linear-gradient(135deg, #34d399 0%, #22d3ee 52%, #818cf8 100%);
+  --gradient-warm: linear-gradient(135deg, #06b6d4 0%, #34d399 100%);
+}
+
+:root[data-theme='solar'] {
+  --accent-primary: #c084fc;
+  --accent-secondary: #ec4899;
+  --accent-tertiary: #fb923c;
+  --accent-pink: #f472b6;
+  --accent-glow: rgba(236, 72, 153, 0.3);
+  --accent-glow-cyan: rgba(251, 146, 60, 0.25);
+  --gradient-main: linear-gradient(135deg, #c084fc 0%, #ec4899 52%, #fb923c 100%);
+  --gradient-warm: linear-gradient(135deg, #ec4899 0%, #fbbf24 100%);
+}
+
+:root[data-theme='midnight'] {
+  --accent-primary: #818cf8;
+  --accent-secondary: #3b82f6;
+  --accent-tertiary: #38bdf8;
+  --accent-pink: #6366f1;
+  --accent-glow: rgba(99, 102, 241, 0.32);
+  --accent-glow-cyan: rgba(56, 189, 248, 0.25);
+  --gradient-main: linear-gradient(135deg, #818cf8 0%, #3b82f6 52%, #38bdf8 100%);
+  --gradient-warm: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%);
+}
+
+html {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  scroll-behavior: auto;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(8, 11, 22, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.45);
+}
+
+/* Glassmorphism surfaces */
+@layer components {
+  .glass-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .glass-card-strong {
+    background: rgba(13, 18, 34, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-radius: 1.25rem;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  .glass-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.875rem;
+    color: #ffffff;
+    padding: 0.65rem 0.95rem;
+    font-size: 0.925rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .glass-input::placeholder {
+    color: rgba(146, 153, 173, 0.72);
+  }
+
+  .glass-input:focus {
+    background: rgba(255, 255, 255, 0.065);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.18);
+  }
+
+  .gradient-text {
+    background: var(--gradient-main);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientShift 8s ease infinite;
+  }
+
+  .gradient-btn {
+    background: var(--gradient-main);
+    background-size: 180% 180%;
+    color: #ffffff;
+    box-shadow: 0 8px 26px -6px var(--accent-glow);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, background-position 0.35s ease;
+  }
+
+  .gradient-btn:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 12px 34px -6px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+
+  .gradient-btn:active {
+    transform: translateY(0px) scale(0.985);
+  }
+
+  .glow-border {
+    position: relative;
+  }
+
+  .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(167, 139, 250, 0.45),
+      rgba(99, 102, 241, 0.18),
+      rgba(34, 211, 238, 0.38)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .glow-border:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Subtle futuristic background grid */
+.space-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+}
+
+/* Select dropdown dark styling */
+select.glass-input option {
+  background-color: #0d1222;
+  color: #ffffff;
+}
+
+/* Native date input icon tint */
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.85) hue-rotate(180deg);
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep Lenis smooth scroll isolated */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
