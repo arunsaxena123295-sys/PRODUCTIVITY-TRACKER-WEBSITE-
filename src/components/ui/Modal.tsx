@@ -55,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className={`relative z-10 w-full ${maxWidth} max-h-[88vh] overflow-y-auto glass-card-strong border border-white/15 p-5 sm:p-7`}
+            className={`relative z-10 w-full ${maxWidth} max-h-[92dvh] overflow-y-auto glass-card-strong border border-white/15 p-4 sm:p-6 md:p-7`}
             onClick={(e) => e.stopPropagation()}
           >
             {(title || subtitle) && (

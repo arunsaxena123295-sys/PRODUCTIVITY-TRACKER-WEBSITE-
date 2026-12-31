@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "admin:setup": "node scripts/setup-admin.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.15.0",

@@ -225,14 +225,20 @@ export const FocusPage: React.FC = () => {
           )}
 
           {/* Circular Timer */}
-          <CircularProgress value={progress} size={280} strokeWidth={13} id="focus-timer-ring">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-tertiary)]">
+          <CircularProgress
+            value={progress}
+            size={280}
+            strokeWidth={13}
+            id="focus-timer-ring"
+            className="w-[218px] sm:w-[260px] md:w-[280px]"
+          >
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-tertiary)]">
               {running ? 'In Flow' : secondsLeft === 0 ? 'Complete' : mode.replace(/([A-Z])/g, ' $1')}
             </span>
-            <span className="mt-1 font-display text-6xl font-bold tracking-tight text-white tabular-nums">
+            <span className="mt-1 font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white tabular-nums">
               {formatTimerClock(secondsLeft)}
             </span>
-            <span className="mt-1 text-xs text-[#9299AD]">
+            <span className="mt-1 max-w-[160px] truncate text-[11px] sm:text-xs text-[#9299AD]">
               {sessionLabel.trim() || 'Uninterrupted session'}
             </span>
           </CircularProgress>
@@ -250,12 +256,12 @@ export const FocusPage: React.FC = () => {
           </div>
 
           {/* Controls */}
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <div className="mt-6 flex w-full max-w-sm items-center justify-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handleReset}
               aria-label="Reset timer"
-              className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 active:scale-95"
+              className="touch-btn flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 active:scale-95"
             >
               <RotateCcw className="h-5 w-5" />
             </button>
@@ -263,7 +269,7 @@ export const FocusPage: React.FC = () => {
             <button
               type="button"
               onClick={handleStartPause}
-              className="gradient-btn inline-flex h-14 min-w-[168px] items-center justify-center gap-2.5 rounded-2xl px-8 text-base font-semibold"
+              className="gradient-btn touch-btn inline-flex h-12 sm:h-14 flex-1 max-w-[200px] items-center justify-center gap-2 rounded-2xl px-5 sm:px-8 text-sm sm:text-base font-semibold"
             >
               {running ? (
                 <>

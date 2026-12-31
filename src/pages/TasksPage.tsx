@@ -199,11 +199,11 @@ export const TasksPage: React.FC = () => {
             />
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap sm:flex-nowrap gap-2">
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as TaskPriority | 'All')}
-              className="glass-input py-2 text-xs w-auto"
+              className="glass-input py-2 text-xs flex-1 sm:flex-none sm:w-auto min-w-[120px]"
               aria-label="Filter by priority"
             >
               <option value="All">All Priorities</option>
@@ -214,7 +214,7 @@ export const TasksPage: React.FC = () => {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as TaskCategory | 'All')}
-              className="glass-input py-2 text-xs w-auto"
+              className="glass-input py-2 text-xs flex-1 sm:flex-none sm:w-auto min-w-[128px]"
               aria-label="Filter by category"
             >
               <option value="All">All Categories</option>

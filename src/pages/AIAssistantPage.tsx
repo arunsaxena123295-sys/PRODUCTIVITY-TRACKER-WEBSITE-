@@ -251,7 +251,7 @@ export const AIAssistantPage: React.FC = () => {
       )}
 
       {/* Chat Container */}
-      <section className="glass-card-strong flex h-[calc(100vh-20rem)] min-h-[420px] flex-col overflow-hidden border border-white/10">
+      <section className="glass-card-strong flex h-[calc(100dvh-18rem)] min-h-[380px] max-h-[760px] flex-col overflow-hidden border border-white/10">
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {chatHistory.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center px-4">
@@ -294,7 +294,7 @@ export const AIAssistantPage: React.FC = () => {
                       </div>
                     )}
                     <div
-                      className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm space-y-1.5 ${
+                      className={`max-w-[90%] sm:max-w-[78%] break-words rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm space-y-1.5 ${
                         isUser
                           ? 'bg-gradient-to-br from-[var(--accent-primary)]/30 to-[var(--accent-secondary)]/30 border border-[var(--accent-primary)]/30 text-white'
                           : 'bg-white/[0.05] border border-white/[0.09] text-white/90'

@@ -23,6 +23,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useFlow } from '../context/FlowContext';
+import { usePublicConfig } from '../context/PublicConfigContext';
 import { MOTIVATIONAL_QUOTES } from '../data/quotes';
 import {
   formatDuration,
@@ -47,13 +48,15 @@ export const DashboardHome: React.FC = () => {
     openProfileModal,
   } = useFlow();
   const navigate = useNavigate();
+  const { content } = usePublicConfig();
+  const quoteList = content.quotes && content.quotes.length > 0 ? content.quotes : MOTIVATIONAL_QUOTES;
 
-  const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length));
+  const [quoteIdx, setQuoteIdx] = useState(0);
   const { greetingPeriod, dateLabel, dayLabel } = formatFullToday();
   const today = getTodayISO();
 
   const refreshQuote = () => {
-    setQuoteIdx((prev) => (prev + 1) % MOTIVATIONAL_QUOTES.length);
+    setQuoteIdx((prev) => (prev + 1) % quoteList.length);
   };
 
   const stats = useMemo(() => {
@@ -105,7 +108,7 @@ export const DashboardHome: React.FC = () => {
     };
   }, [tasks, focusSessions, moods, learning, preferences, today]);
 
-  const quote = MOTIVATIONAL_QUOTES[quoteIdx];
+  const quote = quoteList[quoteIdx % quoteList.length];
   const displayName = profile?.fullName?.trim() || null;
 
   return (

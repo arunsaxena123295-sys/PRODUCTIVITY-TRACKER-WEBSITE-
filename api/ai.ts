@@ -9,7 +9,15 @@ interface FlowAiRequestBody {
 export interface FlowAiResponse {
   reply: string;
   mode: 'live' | 'demo';
-  provider: 'openai' | 'gemini' | 'demo';
+  provider: 'openai' | 'gemini' | 'demo' | 'disabled';
+}
+
+export interface FlowAiServerConfig {
+  enabled?: boolean;
+  provider?: 'auto' | 'openai' | 'gemini' | 'demo';
+  openaiModel?: string;
+  geminiModel?: string;
+  systemInstructions?: string;
 }
 
 const SYSTEM_PROMPT = `You are FLOW AI, a calm, insightful, encouraging personal growth and productivity assistant inside FLOWSPACE.
@@ -189,10 +197,23 @@ function buildDeterministicDemoReply(prompt: string, context?: AIContextSummary)
   ].join('\n');
 }
 
-export async function handleFlowAiRequest(body: FlowAiRequestBody): Promise<FlowAiResponse> {
+export async function handleFlowAiRequest(
+  body: FlowAiRequestBody,
+  serverConfig?: FlowAiServerConfig
+): Promise<FlowAiResponse> {
+  if (serverConfig && serverConfig.enabled === false) {
+    return {
+      reply: 'FLOW AI is currently paused by the workspace administrator. All of your other FLOWSPACE tools continue to work normally.',
+      mode: 'demo',
+      provider: 'disabled',
+    };
+  }
+
   const message = (body.message ?? '').trim();
   const context = body.context;
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  const activeSystemPrompt = serverConfig?.systemInstructions?.trim() || SYSTEM_PROMPT;
+  const preferredProvider = serverConfig?.provider || 'auto';
 
   if (!message) {
     return {
@@ -202,12 +223,12 @@ export async function handleFlowAiRequest(body: FlowAiRequestBody): Promise<Flow
     };
   }
 
-  const openAiKey = process.env.OPENAI_API_KEY;
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const openAiKey = preferredProvider === 'demo' || preferredProvider === 'gemini' ? undefined : process.env.OPENAI_API_KEY;
+  const geminiKey = preferredProvider === 'demo' || preferredProvider === 'openai' ? undefined : process.env.GEMINI_API_KEY;
 
   // 1. Live OpenAI integration (if configured on server)
   if (openAiKey) {
-    const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    const model = serverConfig?.openaiModel || process.env.OPENAI_MODEL || 'gpt-4o-mini';
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -218,7 +239,7 @@ export async function handleFlowAiRequest(body: FlowAiRequestBody): Promise<Flow
         model,
         temperature: 0.5,
         messages: [
-          { role: 'system', content: `${SYSTEM_PROMPT}\n\nUSER_DATA:\n${JSON.stringify(context ?? {})}` },
+          { role: 'system', content: `${activeSystemPrompt}\n\nUSER_DATA:\n${JSON.stringify(context ?? {})}` },
           ...history.map((h) => ({ role: h.role, content: h.content })),
           { role: 'user', content: message },
         ],
@@ -243,7 +264,7 @@ export async function handleFlowAiRequest(body: FlowAiRequestBody): Promise<Flow
 
   // 2. Live Google Gemini integration (if configured on server)
   if (geminiKey) {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+    const model = serverConfig?.geminiModel || process.env.GEMINI_MODEL || 'gemini-2.0-flash';
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
     )}:generateContent?key=${encodeURIComponent(geminiKey)}`;
@@ -261,7 +282,7 @@ export async function handleFlowAiRequest(body: FlowAiRequestBody): Promise<Flow
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         system_instruction: {
-          parts: [{ text: `${SYSTEM_PROMPT}\n\nUSER_DATA:\n${JSON.stringify(context ?? {})}` }],
+          parts: [{ text: `${activeSystemPrompt}\n\nUSER_DATA:\n${JSON.stringify(context ?? {})}` }],
         },
         contents,
       }),

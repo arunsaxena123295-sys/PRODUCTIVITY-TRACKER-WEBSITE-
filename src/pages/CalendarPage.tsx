@@ -131,7 +131,7 @@ export const CalendarPage: React.FC = () => {
                       key={iso}
                       type="button"
                       onClick={() => setSelectedDate(iso)}
-                      className={`min-h-[60px] sm:min-h-[78px] flex flex-col items-start justify-between rounded-2xl border p-2 text-left transition ${
+                      className={`min-h-[48px] sm:min-h-[72px] md:min-h-[78px] flex flex-col items-start justify-between rounded-xl sm:rounded-2xl border p-1.5 sm:p-2 text-left transition touch-btn ${
                         isSelected
                           ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 shadow-glow-sm'
                           : isToday

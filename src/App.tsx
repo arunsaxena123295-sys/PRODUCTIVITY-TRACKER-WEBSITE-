@@ -1,7 +1,8 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardLayout } from './components/layout/DashboardLayout';
+import { MaintenancePage } from './components/layout/MaintenancePage';
 import { DashboardHome } from './pages/DashboardHome';
 import { TasksPage } from './pages/TasksPage';
 import { FocusPage } from './pages/FocusPage';
@@ -13,16 +14,68 @@ import { CalendarPage } from './pages/CalendarPage';
 import { AIAssistantPage } from './pages/AIAssistantPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AdminAuthProvider } from './context/AdminAuthContext';
+import { usePublicConfig } from './context/PublicConfigContext';
+import { AdminLayout } from './components/admin/AdminLayout';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage';
+import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
+import { AdminContentPage } from './pages/admin/AdminContentPage';
+import { AdminFeaturesPage } from './pages/admin/AdminFeaturesPage';
+import { AdminAIPage } from './pages/admin/AdminAIPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { AdminSecurityPage } from './pages/admin/AdminSecurityPage';
 
 function withDashboard(element: React.ReactNode) {
   return <DashboardLayout>{element}</DashboardLayout>;
 }
 
+function withAdmin(element: React.ReactNode) {
+  return <AdminLayout>{element}</AdminLayout>;
+}
+
 /**
- * FLOWSPACE opens directly with ZERO authentication, login, or protected routes.
- * Every route is immediately accessible.
+ * PUBLIC WEBSITE:
+ *   - ZERO login, signup, password, or protected routes.
+ *   - Opens immediately for all visitors (except maintenance mode when enabled by admin).
+ *
+ * PRIVATE ADMIN PANEL (/admin/*):
+ *   - Completely separate authentication powered by server-side scrypt hashing,
+ *     HttpOnly session cookies, rate limiting, and protected backend APIs.
  */
 export function App() {
+  const { settings } = usePublicConfig();
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (isAdminRoute) {
+    return (
+      <AdminAuthProvider>
+        <Routes>
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/dashboard" element={withAdmin(<AdminOverviewPage mode="overview" />)} />
+          <Route path="/admin/content" element={withAdmin(<AdminContentPage />)} />
+          <Route path="/admin/features" element={withAdmin(<AdminFeaturesPage />)} />
+          <Route path="/admin/analytics" element={withAdmin(<AdminOverviewPage mode="analytics" />)} />
+          <Route path="/admin/ai" element={withAdmin(<AdminAIPage />)} />
+          <Route path="/admin/settings" element={withAdmin(<AdminSettingsPage />)} />
+          <Route path="/admin/security" element={withAdmin(<AdminSecurityPage />)} />
+          <Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace />} />
+        </Routes>
+      </AdminAuthProvider>
+    );
+  }
+
+  // Maintenance mode affects public visitors while keeping /admin fully accessible
+  if (settings.maintenanceMode) {
+    return (
+      <MaintenancePage
+        title={settings.websiteTitle || 'FLOWSPACE'}
+        message={settings.maintenanceMessage}
+      />
+    );
+  }
+
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />

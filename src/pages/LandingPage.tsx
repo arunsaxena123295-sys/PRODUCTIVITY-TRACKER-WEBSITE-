@@ -22,6 +22,8 @@ import {
   X,
 } from 'lucide-react';
 import { useFlow } from '../context/FlowContext';
+import { usePublicConfig } from '../context/PublicConfigContext';
+import { PublicFeatureId } from '../types/admin';
 import { AmbientBackground } from '../components/layout/AmbientBackground';
 import { FlowLogo } from '../components/ui/FlowLogo';
 import { TiltCard } from '../components/ui/TiltCard';
@@ -30,64 +32,67 @@ import { ProfileModal } from '../components/profile/ProfileModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FEATURES = [
-  {
+const FEATURE_STYLE_MAP: Record<
+  PublicFeatureId,
+  { icon: React.FC<{ className?: string }>; gradient: string; iconColor: string; glow: string; route: string }
+> = {
+  tasks: {
     icon: CheckSquare,
-    title: 'Smart To-Do List',
-    description: 'Prioritize high-impact work with categories, due dates, animated completion, and clean filtering.',
     gradient: 'from-violet-500/25 via-indigo-500/15 to-transparent',
     iconColor: 'text-violet-300',
     glow: 'rgba(167,139,250,0.22)',
+    route: '/tasks',
   },
-  {
+  focus: {
     icon: Timer,
-    title: 'Focus Mode',
-    description: 'Enter deep work with an animated Pomodoro ring, custom intervals, breaks, and session history.',
     gradient: 'from-indigo-500/25 via-blue-500/15 to-transparent',
     iconColor: 'text-indigo-300',
     glow: 'rgba(99,102,241,0.22)',
+    route: '/focus',
   },
-  {
+  mood: {
     icon: Smile,
-    title: 'Daily Mood Tracker',
-    description: 'Capture your energy in seconds, spot emotional patterns, and view your monthly mood calendar.',
     gradient: 'from-cyan-500/25 via-sky-500/15 to-transparent',
     iconColor: 'text-cyan-300',
     glow: 'rgba(34,211,238,0.2)',
+    route: '/mood',
   },
-  {
+  journal: {
     icon: BookOpen,
-    title: 'Personal Journal',
-    description: 'Distraction-free daily reflections with guided prompts that turn experiences into clarity.',
     gradient: 'from-fuchsia-500/25 via-purple-500/15 to-transparent',
     iconColor: 'text-fuchsia-300',
     glow: 'rgba(232,121,249,0.2)',
+    route: '/journal',
   },
-  {
+  learning: {
     icon: GraduationCap,
-    title: 'Learning Tracker',
-    description: 'Record what you learn every day by category with structured notes and weekly progress counts.',
     gradient: 'from-emerald-500/25 via-teal-500/15 to-transparent',
     iconColor: 'text-emerald-300',
     glow: 'rgba(52,211,153,0.18)',
+    route: '/learning',
   },
-  {
+  analytics: {
     icon: BarChart3,
-    title: 'Productivity Analytics',
-    description: 'Interactive charts driven strictly by your real habits, focus duration, mood, and learning logs.',
     gradient: 'from-blue-500/25 via-indigo-500/15 to-transparent',
     iconColor: 'text-sky-300',
     glow: 'rgba(56,189,248,0.2)',
+    route: '/analytics',
   },
-  {
+  ai: {
     icon: Sparkles,
-    title: 'AI Growth Assistant',
-    description: 'FLOW AI reflects your actual saved data back to you with weekly summaries and actionable next steps.',
     gradient: 'from-violet-500/30 via-pink-500/20 to-cyan-500/10',
     iconColor: 'text-pink-300',
     glow: 'rgba(236,72,153,0.2)',
+    route: '/ai',
   },
-];
+  calendar: {
+    icon: Compass,
+    gradient: 'from-amber-500/20 via-violet-500/10 to-transparent',
+    iconColor: 'text-amber-300',
+    glow: 'rgba(251,191,36,0.18)',
+    route: '/calendar',
+  },
+};
 
 const STEPS = [
   {
@@ -112,34 +117,50 @@ const STEPS = [
 
 export const LandingPage: React.FC = () => {
   const { profile, openProfileModal, tasks, focusSessions, learning } = useFlow();
+  const { content, features } = usePublicConfig();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const visibleFeatures = features.filter((f) => f.enabled);
   const completedTasks = tasks.filter((t) => t.completed).length;
   const totalFocusMinutes = focusSessions
     .filter((s) => s.completed && s.mode !== 'shortBreak' && s.mode !== 'longBreak')
     .reduce((sum, s) => sum + s.durationMinutes, 0);
 
+  // Prevent background scrolling when mobile menu is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileMenuOpen]);
+
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    // Smooth Lenis scrolling scoped strictly to the Landing Page
-    const lenis = new Lenis({
-      duration: 1.05,
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-    });
+    const isMobile = window.innerWidth < 768;
+    // Smooth Lenis scrolling scoped strictly to desktop/tablet Landing Page for best mobile touch feel
+    const lenis = isMobile
+      ? null
+      : new Lenis({
+          duration: 1.0,
+          smoothWheel: true,
+        });
 
-    lenis.on('scroll', ScrollTrigger.update);
-    const raf = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    const raf = (time: number) => lenis?.raf(time * 1000);
+    if (lenis) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+    }
 
+    const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      // Top scroll progress indicator
       if (progressBarRef.current) {
         gsap.to(progressBarRef.current, {
           scaleX: 1,
@@ -153,57 +174,56 @@ export const LandingPage: React.FC = () => {
         });
       }
 
-      // Hero parallax floating cards
-      gsap.to('.hero-float-parallax', {
-        y: -38,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero-section',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
+      // Reduce heavy parallax on small screens
+      mm.add('(min-width: 1024px)', () => {
+        gsap.to('.hero-float-parallax', {
+          y: -36,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero-section',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
       });
 
-      // Reveal sections smoothly on scroll
       gsap.utils.toArray<HTMLElement>('.gsap-reveal').forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 36 },
+          { opacity: 0, y: isMobile ? 20 : 34 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
+            duration: isMobile ? 0.6 : 0.85,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 86%',
+              start: 'top 90%',
               once: true,
             },
           }
         );
       });
 
-      // Stagger feature cards
       gsap.fromTo(
         '.feature-card-item',
-        { opacity: 0, y: 32, scale: 0.96 },
+        { opacity: 0, y: isMobile ? 18 : 30, scale: 0.97 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.7,
-          stagger: 0.08,
+          duration: 0.65,
+          stagger: 0.06,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.features-grid',
-            start: 'top 82%',
+            start: 'top 86%',
             once: true,
           },
         }
       );
 
-      // Animated connecting line in How It Works
       gsap.fromTo(
         '.steps-line-fill',
         { scaleX: 0 },
@@ -212,38 +232,46 @@ export const LandingPage: React.FC = () => {
           ease: 'none',
           scrollTrigger: {
             trigger: '.steps-section',
-            start: 'top 72%',
+            start: 'top 74%',
             end: 'bottom 68%',
             scrub: 0.4,
           },
         }
       );
 
-      // Dashboard preview tilt settle on scroll
       gsap.fromTo(
         '.dashboard-preview-frame',
-        { opacity: 0.25, y: 48, scale: 0.95 },
+        { opacity: 0.35, y: isMobile ? 24 : 44, scale: 0.97 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.9,
+          duration: 0.8,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.dashboard-preview-frame',
-            start: 'top 85%',
+            start: 'top 88%',
             once: true,
           },
         }
       );
     }, containerRef);
 
+    const onResize = () => ScrollTrigger.refresh();
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
+
     return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+      mm.revert();
       ctx.revert();
-      gsap.ticker.remove(raf);
-      lenis.destroy();
+      if (lenis) {
+        gsap.ticker.remove(raf);
+        lenis.destroy();
+      }
     };
-  }, []);
+  }, [visibleFeatures.length]);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -387,50 +415,50 @@ export const LandingPage: React.FC = () => {
                 className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[#cbd2e6] backdrop-blur-md"
               >
                 <span className="h-2 w-2 rounded-full bg-[var(--accent-tertiary)] shadow-[0_0_10px_var(--accent-tertiary)]" />
-                Plan Your Day. Build Your Future. · Zero login required
+                {content.tagline} · Zero login required
               </motion.div>
 
               <motion.h1
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]"
+                className="font-display font-bold tracking-tight leading-[1.06] break-words"
+                style={{ fontSize: 'clamp(2.1rem, 6.2vw, 4.65rem)' }}
               >
-                <span className="text-white">Design Your Days.</span>
+                <span className="text-white">{content.heroHeadingLine1}</span>
                 <br />
-                <span className="gradient-text">Transform Your Future.</span>
+                <span className="gradient-text">{content.heroHeadingLine2}</span>
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.18, ease: 'easeOut' }}
-                className="mx-auto mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#9299AD]"
+                className="mx-auto mt-5 sm:mt-6 max-w-2xl text-sm sm:text-base md:text-lg leading-relaxed text-[#9299AD] px-1"
               >
-                One intelligent space to organize your thoughts, manage your time, build consistency,
-                and become a better version of yourself.
+                {content.heroDescription}
               </motion.p>
 
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.28, ease: 'easeOut' }}
-                className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5"
+                className="mt-8 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-3"
               >
                 <button
                   type="button"
                   onClick={openProfileModal}
-                  className="gradient-btn group inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl px-7 py-3.5 text-sm sm:text-base font-semibold"
+                  className="gradient-btn touch-btn group inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl px-6 sm:px-7 py-3.5 text-sm sm:text-base font-semibold"
                 >
                   <User className="h-4 w-4 transition-transform group-hover:scale-110" />
-                  {profile ? 'Edit Your Profile' : 'Create Your Profile'}
+                  {profile ? 'Edit Your Profile' : content.heroPrimaryCta}
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection('features')}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] px-7 py-3.5 text-sm sm:text-base font-semibold text-white backdrop-blur-md transition hover:border-white/30 hover:bg-white/[0.08]"
+                  className="touch-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] px-6 sm:px-7 py-3.5 text-sm sm:text-base font-semibold text-white backdrop-blur-md transition hover:border-white/30 hover:bg-white/[0.08]"
                 >
-                  Explore Features
+                  {content.heroSecondaryCta}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </motion.div>
@@ -585,39 +613,43 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="features-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {FEATURES.map((feature, idx) => {
-                const Icon = feature.icon;
+            <div className="features-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {visibleFeatures.map((feature, idx) => {
+                const style = FEATURE_STYLE_MAP[feature.id];
+                const Icon = style.icon;
+                const isLastOdd = idx === visibleFeatures.length - 1 && visibleFeatures.length % 3 === 1;
                 return (
                   <div
-                    key={feature.title}
-                    className={`feature-card-item ${idx === 6 ? 'md:col-span-2 lg:col-span-3' : ''}`}
+                    key={feature.id}
+                    className={`feature-card-item ${isLastOdd ? 'sm:col-span-2 lg:col-span-3' : ''}`}
                   >
-                    <TiltCard
-                      glowColor={feature.glow}
-                      className={`h-full p-6 bg-gradient-to-br ${feature.gradient}`}
-                    >
-                      <div className="flex flex-col h-full justify-between gap-4">
-                        <div className="flex items-start justify-between gap-4">
-                          <div
-                            className={`flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#080B16]/50 ${feature.iconColor}`}
-                          >
-                            <Icon className="h-6 w-6" />
+                    <Link to={style.route} className="block h-full">
+                      <TiltCard
+                        glowColor={style.glow}
+                        className={`h-full p-5 sm:p-6 bg-gradient-to-br ${style.gradient}`}
+                      >
+                        <div className="flex flex-col h-full justify-between gap-4">
+                          <div className="flex items-start justify-between gap-4">
+                            <div
+                              className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#080B16]/50 ${style.iconColor}`}
+                            >
+                              <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                            </div>
+                            <span className="text-xs font-mono text-white/30">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
                           </div>
-                          <span className="text-xs font-mono text-white/30">
-                            0{idx + 1}
-                          </span>
+                          <div>
+                            <h3 className="font-display text-lg sm:text-xl font-semibold text-white">
+                              {feature.label}
+                            </h3>
+                            <p className="mt-2 text-sm leading-relaxed text-[#9299AD]">
+                              {feature.description}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h3 className="font-display text-xl font-semibold text-white">
-                            {feature.title}
-                          </h3>
-                          <p className="mt-2 text-sm leading-relaxed text-[#9299AD]">
-                            {feature.description}
-                          </p>
-                        </div>
-                      </div>
-                    </TiltCard>
+                      </TiltCard>
+                    </Link>
                   </div>
                 );
               })}
@@ -797,18 +829,18 @@ export const LandingPage: React.FC = () => {
                 className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-[520px] rounded-full blur-[110px] opacity-40"
                 style={{ background: 'var(--gradient-main)' }}
               />
-              <h2 className="relative z-10 font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
-                Your Growth Starts With <span className="gradient-text">One Small Step.</span>
+              <h2 className="relative z-10 font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+                {content.finalCtaHeading} <span className="gradient-text">{content.finalCtaHighlight}</span>
               </h2>
               <p className="relative z-10 mx-auto mt-4 max-w-xl text-sm sm:text-base text-[#9299AD]">
-                Open your personal workspace immediately. No account walls, no passwords—just clarity, focus, and steady progress.
+                {content.finalCtaDescription}
               </p>
               <div className="relative z-10 mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <Link
                   to="/dashboard"
-                  className="gradient-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl px-8 py-4 text-sm sm:text-base font-semibold"
+                  className="gradient-btn touch-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-semibold"
                 >
-                  Explore Your Dashboard
+                  {content.finalCtaButton}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -818,11 +850,11 @@ export const LandingPage: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/[0.06] py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9299AD]">
+      <footer className="relative z-10 border-t border-white/[0.06] py-8 px-4 sm:px-6 lg:px-8 safe-pb">
+        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-[#9299AD]">
           <FlowLogo />
-          <p>Plan Your Day. Build Your Future. · Local-first personal productivity workspace.</p>
-          <div className="flex items-center gap-4">
+          <p>{content.footerText}</p>
+          <div className="flex flex-wrap justify-center items-center gap-4">
             <Link to="/dashboard" className="hover:text-white transition">Dashboard</Link>
             <Link to="/ai" className="hover:text-white transition">FLOW AI</Link>
             <Link to="/settings" className="hover:text-white transition">Settings</Link>
